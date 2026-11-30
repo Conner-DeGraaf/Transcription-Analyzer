@@ -10,23 +10,28 @@ export function isNotValidDNASequence(fileData: string): boolean {
         return true;
     }
 
+    // one bucket, allows header-less input
+    const records: string[] = [''];
 
-    // Remove whitespace/newlines and header lines
-    const cleanSequence = fileData
-        .replace(/^>.*$/gm, '')
-        .replace(/\[\d+]/g, '')
-        .replace(/\s+/g, '');
+    for (const line of fileData.split(/\r?\n/)) {
+        if (line.startsWith('>')) {
+            records.push('');
+        } else {
+            records[records.length - 1] += line
+                .replace(/\[\d+]/g, '')
+                .replace(/\s+/g, '');
+        }
+    }
 
-
-    // Non-empty check
-    if (cleanSequence.length === 0) {
+    // isNotValidFastaFormat rejects header-only records, so they're ignored here
+    const sequences = records.filter((seq) => seq.length > 0);
+    if (sequences.length === 0) {
         return true;
     }
 
-
-    // Strictly A, C, G, T characters (case-insensitive)
-    const validDnaRegex = /^[ACGTacgt]+$/;
-    return !validDnaRegex.test(cleanSequence);
+    return sequences.some(
+        (seq) => seq.length % 3 !== 0 || !/^[ACGT]+$/i.test(seq)
+    );
 }
 
 /**
