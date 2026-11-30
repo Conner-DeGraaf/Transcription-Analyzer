@@ -1,8 +1,7 @@
-
 import { describe, expect, it } from 'vitest';
 import { isNotValidDNASequence, isNotValidFastaFormat } from './validation';
 
-const VALID_FASTA = '>sample\nACGT';
+const VALID_FASTA = '>sample\nACG';
 
 /**
  * Builds a fake Multer upload
@@ -113,9 +112,8 @@ describe('isNotValidDNASequence', () => {
             { name: 'spaces and tabs between bases', input: 'ACG \t\t\nT\n \tTC AGT' },
             { name: 'CRLF line endings', input: '>a\r\nACG\r\nTAC\r\n' },
             { name: 'position markers', input: 'AC[12]G' },
-            { name: 'a length that is not a multiple of 3', input: 'ACGT' },
-            { name: 'several records of any length', input: '>a\nAC\n>b\nGTAC' },
-            { name: 'wrapped lines', input: '>a\nAC\nGT' },
+            { name: 'several records, each a multiple of 3', input: '>a\nACG\n>b\nGTACGT' },
+            { name: 'wrapped lines totalling 6', input: '>a\nAC\nGT\nAC' },
         ])('Should accept $name', ({ input }) => {
             expect(isNotValidDNASequence(input)).toBe(false);
         });
@@ -170,9 +168,9 @@ describe('Format check and sequence check together', () => {
         expect(isNotValidDNASequence(sequenceText(file))).toBe(true);
     });
 
-    it('Should accept a well-formed upload whose length is not a multiple of 3', () => {
+    it('Should pass the format check but fail the sequence check when the length is not a multiple of 3', () => {
         const file = fastaFile('sequence.fa', '>one\nACGT');
         expect(isNotValidFastaFormat(file)).toBe(false);
-        expect(isNotValidDNASequence(sequenceText(file))).toBe(false);
+        expect(isNotValidDNASequence(sequenceText(file))).toBe(true);
     });
 });
