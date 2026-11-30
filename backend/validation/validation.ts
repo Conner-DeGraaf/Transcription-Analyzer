@@ -1,9 +1,10 @@
-
-
 /**
- * Check if a FASTA file's sequences are valid.
- * @param fileData A complete FASTA file's contents, assumed to already be checked via
- * @returns If the DNA sequences in the file use valid bases only.
+ * Check if the DNA sequences in a FASTA file are valid (UC3).
+ * The file's structure is assumed to have already been checked by isNotValidFastaFormat.
+ * @param fileData A complete FASTA file's contents (headers are optional).
+ * @returns True if the sequences aren't valid: the input is empty, a character is
+ * not A, C, G or T (case-insensitive), or any record's length is not a multiple of 3.
+ * Whitespace and position markers such as [12] are ignored.
  */
 export function isNotValidDNASequence(fileData: string): boolean {
     if (!fileData) {
