@@ -37,9 +37,11 @@ export function isNotValidDNASequence(fileData: string): boolean {
 }
 
 /**
- * Check if a file is in the FASTA format. Does not check the sequences themselves.
+ * Check if a file is in the FASTA format (UC2). Does not check the bases themselves.
  * @param file A FASTA file from Multer
- * @returns If the file is a valid FASTA file. Does not check the sequences themselves.
+ * @returns True if the file is NOT a valid FASTA file: it is missing, has an unsupported
+ * extension, is empty, has sequence data before the first header, or has a header
+ * without sequence data.
  */
 export function isNotValidFastaFormat(file?: Express.Multer.File): boolean {
     if (!file) return true;
