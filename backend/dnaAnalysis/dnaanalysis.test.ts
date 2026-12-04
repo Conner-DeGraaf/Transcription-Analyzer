@@ -94,29 +94,31 @@ describe('analyzeDNA', () => {
 
     it('should return the complete DNA analysis', () => {
 
-        var expectedResult : AnalysisResult = {
+        const expectedResult : AnalysisResult = {
+            header: "> TESTHEADER",
             rnaDownload: "",
-            RNASequence: "",
-            sequenceLength: 4,
+            RNASequence: {content: "", header: ""},
+            nucleotideLength: 4,
             gc: {
                 guaninePercent: 25,
                 cytosinePercent: 25
             }
         }
-        expect(analyzeDNA("ATGC")).toEqual(expectedResult);
+        expect(analyzeDNA({content: "ATGC", header: "> TESTHEADER"})).toEqual(expectedResult);
     });
 
     it('should handle an empty DNA sequence', () => {
-        var expectedResult : AnalysisResult = {
+        const expectedResult : AnalysisResult = {
+            header: "> TESTHEADER",
             rnaDownload: "",
-            RNASequence: "",
-            sequenceLength: 0,
+            RNASequence: {content: "", header: ""},
+            nucleotideLength: 0,
             gc: {
                 guaninePercent: 0,
                 cytosinePercent: 0
             }
         }
-        expect(analyzeDNA("")).toEqual(expectedResult);
+        expect(analyzeDNA({content: "", header: "> TESTHEADER"})).toEqual(expectedResult);
 
     });
 

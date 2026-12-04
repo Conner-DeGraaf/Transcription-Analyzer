@@ -1,4 +1,4 @@
-import type { AnalysisResult, GCContent } from '../../lib/transcription-analysis_types';
+import type { AnalysisResult, GCContent, Sequence } from '../../lib/transcription-analysis_types';
 
 /**
  * Count individual nucleotides (occurrences)
@@ -75,14 +75,14 @@ export function calculateGCContent(dna: string): GCContent {
  * @param dna DNA sequence of bases as chars. ex 'GGBCA'. Can be lowercase or uppercase.
  * @returns An AnalysisResult with sequenceLength, and gc filled out, and an empty RNASequence and rnaDownload.
  */
-export function analyzeDNA(dna: string): AnalysisResult {
+export function analyzeDNA(seq: Sequence): AnalysisResult {
 
      return {
-
-        sequenceLength: dna.length,
-        RNASequence: "",
-        "rnaDownload": "",
-        gc: calculateGCContent(dna)
+        header: seq.header,
+        nucleotideLength: seq.content.length,
+        RNASequence: {content: "", header: ""},
+        rnaDownload: "",
+        gc: calculateGCContent(seq.content)
     };
 }
 
