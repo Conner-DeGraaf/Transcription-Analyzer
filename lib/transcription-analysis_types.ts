@@ -1,10 +1,11 @@
 
 interface AnalysisResult{
+    header: string,
     //DNA Analysis
-    sequenceLength: number,
+    nucleotideLength: number,
     gc: GCContent,
     // Transcription
-    RNASequence: string,
+    RNASequence: Sequence,
     rnaDownload: string
 }
 
@@ -12,5 +13,10 @@ interface GCContent{
     guaninePercent: number, // ect. 35.4% G as 35.4
     cytosinePercent : number
 }
+interface Sequence
+{
+    header: string,
+    content: string
+}
 
-export type {AnalysisResult, GCContent};
+export type {AnalysisResult, GCContent, Sequence};

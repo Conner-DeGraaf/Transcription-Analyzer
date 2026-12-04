@@ -2,7 +2,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import multer from 'multer';
-import { AnalysisResult, GCContent } from '../lib/transcription-analysis_types';
+import { AnalysisResult, Sequence } from '../lib/transcription-analysis_types';
 import { GetResults, SaveResults } from './results';
 import { isNotValidDNASequence, isNotValidFastaFormat } from './validation/validation';
 import { parseDNAFromFASTA } from './parse-dna';
@@ -18,16 +18,16 @@ app.use(cors());
 app.use(express.json());
 
 const swaggerOptions = {
-  definition: {
-    openapi: '3.0.0',
-    info: {
-      title: 'Transcription Analyzer API',
-      version: '2.0.0',
-      description: 'API documentation for the DNA to mRNA Transcription Analyzer',
+    definition: {
+        openapi: '3.0.0',
+        info: {
+            title: 'Transcription Analyzer API',
+            version: '2.0.0',
+            description: 'API documentation for the DNA to mRNA Transcription Analyzer',
+        },
     },
-  },
-  // Tells Swagger where to look for your JSDoc comments
-  apis: [path.join(__dirname, 'index.ts')], 
+    // Tells Swagger where to look for your JSDoc comments
+    apis: [path.join(__dirname, 'index.ts')],
 };
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
@@ -44,6 +44,40 @@ interface MulterRequest extends Request {
         direction?: string; // "5'->3'" or "3'->5'"
     }
 }
+
+function GenerateAnalysisResultFromSequence(seq: Sequence, filename: string, direction: string, itterationIdentifier: string): AnalysisResult {
+    const result: AnalysisResult = analyzeDNA(seq);
+    result.header = seq.header;
+
+    // Add Transcription Results to AnalysisResult
+    result.RNASequence = {
+        header: seq.header, content: direction == "5'->3'" ? transcribeCodingDNA(seq.content) : transcribeTemplateDNA(seq.content)
+    }
+    result.rnaDownload = SaveResults(`${filename} (${itterationIdentifier})`, result.RNASequence);
+
+    return result;
+}
+
+function GenerateAnalysisResults(separateResults: boolean, dnaSequences: Array<Sequence>, filename: string, direction: string): Array<AnalysisResult> {
+    const results: Array<AnalysisResult> = [];
+    if (separateResults) {
+        for (let i = 0; i < dnaSequences.length; i++) {
+            results.push(GenerateAnalysisResultFromSequence(dnaSequences[i], filename, direction, i.toString()));
+        }
+    }
+    else {
+        const combinedSequence: Sequence = { content: "", header: "" };
+        if (dnaSequences.length > 1) combinedSequence.header = dnaSequences[0].header + ` and ${dnaSequences.length - 1} other sequences.`;
+        else combinedSequence.header = dnaSequences[0].header;
+
+        for (let i = 0; i < dnaSequences.length; i++) {
+            combinedSequence.content += dnaSequences[i].content;
+        }
+        results.push(GenerateAnalysisResultFromSequence(combinedSequence, filename, direction, ""));
+    }
+    return results;
+}
+
 /**
  * @openapi
  * /api/analyze:
@@ -73,7 +107,7 @@ interface MulterRequest extends Request {
  *       422:
  *         description: Unprocessable Entity (Invalid format or sequence)
  */
-app.post('/api/analyze', upload.single('file'), (req: MulterRequest, res: Response): any => {
+app.post('/api/analyze', upload.single('file'), (req: MulterRequest, res: Response): undefined | Response => {
 
     // If you want to learn more about req.file look at
     // https://github.com/expressjs/multer#API
@@ -94,15 +128,11 @@ app.post('/api/analyze', upload.single('file'), (req: MulterRequest, res: Respon
         return res.status(422).json({ error: 'Invalid DNA sequence.' });
     }
 
-    const dnaSequence = parseDNAFromFASTA(fileData, req.body.direction!);
+    const dnaSequences = parseDNAFromFASTA(fileData, req.body.direction!);
 
-    var results : AnalysisResult = analyzeDNA(dnaSequence);
+    const results = GenerateAnalysisResults(false, dnaSequences, req.file.filename, req.body.direction!);
 
-    results.RNASequence = req.body.direction == "5'->3'" ? transcribeCodingDNA(dnaSequence) : transcribeTemplateDNA(dnaSequence)
-
-    results.rnaDownload = SaveResults(req.file.originalname, results.RNASequence, fileData);
-
-    res.json(results);
+    res.json(results[0]);
 });
 /**
  * @openapi
