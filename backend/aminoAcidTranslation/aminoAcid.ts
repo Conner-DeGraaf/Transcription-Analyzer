@@ -1,8 +1,8 @@
 const CODON_TABLE: Readonly<Record<string, string>> = {
     UUU: "Phe", UUC: "Phe", UUA: "Leu", UUG: "Leu",
     UCU: "Ser", UCC: "Ser", UCA: "Ser", UCG: "Ser",
-    UAU: "Tyr", UAC: "Tyr", UAA: "*", UAG: "*",
-    UGU: "Cys", UGC: "Cys", UGA: "*", UGG: "Trp",
+    UAU: "Tyr", UAC: "Tyr", UAA: " ", UAG: " ",
+    UGU: "Cys", UGC: "Cys", UGA: " ", UGG: "Trp",
 
     CUU: "Leu", CUC: "Leu", CUA: "Leu", CUG: "Leu",
     CCU: "Pro", CCC: "Pro", CCA: "Pro", CCG: "Pro",

@@ -5,13 +5,13 @@ describe('mRNA translation', () => {
     it.each([
         ['UUU', 'Phe'], ['UUC', 'Phe'], ['UUA', 'Leu'], ['UUG', 'Leu'],
         ['UCU', 'Ser'], ['UCC', 'Ser'], ['UCA', 'Ser'], ['UCG', 'Ser'],
-        ['UAU', 'Tyr'], ['UAC', 'Tyr'], ['UAA', '*'], ['UAG', '*'],
-        ['UGU', 'Cys'], ['UGC', 'Cys'], ['UGA', '*'], ['UGG', 'Trp'],
+        ['UAU', 'Tyr'], ['UAC', 'Tyr'], ['UAA', ''], ['UAG', ''],
+        ['UGU', 'Cys'], ['UGC', 'Cys'], ['UGA', ''], ['UGG', 'Trp'],
 
         ['CUU', 'Leu'], ['CUC', 'Leu'], ['CUA', 'Leu'], ['CUG', 'Leu'],
         ['CCU', 'Pro'], ['CCC', 'Pro'], ['CCA', 'Pro'], ['CCG', 'Pro'],
         ['CAU', 'His'], ['CAC', 'His'], ['CAA', 'Gln'], ['CAG', 'Gln'],
-        ['CGU', 'Arg'], ['CGC', 'Arg'], ['CGA', 'Arg'], ['AGG', 'Arg'],
+        ['CGU', 'Arg'], ['CGC', 'Arg'], ['CGA', 'Arg'], ['CGG', 'Arg'],
 
         ['AUU', 'Ile'], ['AUC', 'Ile'], ['AUA', 'Ile'], ['AUG', 'Met'],
         ['ACU', 'Thr'], ['ACC', 'Thr'], ['ACA', 'Thr'], ['ACG', 'Thr'],
@@ -25,4 +25,15 @@ describe('mRNA translation', () => {
     ])('translates %s to "%s"', (codon, expected) => {
         expect(translateMRNA(codon)).toBe(expected);
     });
+//function already expects AUG to be the first mRNA codon because it is a start codon
+    it('Converts mRNA to amino acid sequences.', () => {
+        expect(translateMRNA('AUGCUCGUA')).toBe('MetLeuVal');
+    });
+    it('Converts mRNA to amino acid sequences.', () => {
+        expect(translateMRNA('AUGGGCCGUUUU')).toBe('MetGlyArgPhe');
+    });
+    it('Breaks at a stop codon.', () => {
+        expect(translateMRNA('AUGAACGGAUAAAUC')).toBe('MetAsnGly');
+    });
 })
+// add more test cases, for actual sequences
