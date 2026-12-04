@@ -42,6 +42,7 @@ interface MulterRequest extends Request {
     file?: Express.Multer.File;
     body: {
         direction?: string; // "5'->3'" or "3'->5'"
+        separateResults?: boolean;
     }
 }
 
@@ -130,9 +131,10 @@ app.post('/api/analyze', upload.single('file'), (req: MulterRequest, res: Respon
 
     const dnaSequences = parseDNAFromFASTA(fileData, req.body.direction!);
 
-    const results = GenerateAnalysisResults(false, dnaSequences, req.file.filename, req.body.direction!);
+    const results = GenerateAnalysisResults(req.body.separateResults ?? false, dnaSequences, req.file.filename, req.body.direction!);
 
-    res.json(results[0]);
+    if(req.body.separateResults ?? false) res.json(results);
+    else res.json(results[0]);
 });
 /**
  * @openapi
