@@ -1,5 +1,4 @@
-
-import { Request, Response } from 'express';
+import {Request, Response} from 'express';
 
 const transcriptionResults = new Map<string, SavedResult>();
 
@@ -49,9 +48,7 @@ function SaveResults(fileName: string, rna: string, inputFASTA: string): string 
         transcriptionResults.delete(resultID);
     }, msToDeleteAfter);
 
-    const downloadURL = `/api/results/${resultID}`
-
-    return downloadURL;
+    return `/api/results/${resultID}`;
 }
 
 /**
