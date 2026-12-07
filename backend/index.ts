@@ -2,7 +2,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import multer from 'multer';
-import { AnalysisResult, GCContent } from '../lib/transcription-analysis_types';
+import { AnalysisResult } from '../lib/transcription-analysis_types';
 import { GetResults, SaveResults } from './results';
 import { isNotValidDNASequence, isNotValidFastaFormat } from './validation/validation';
 import { parseDNAFromFASTA } from './parse-dna';
@@ -73,7 +73,7 @@ interface MulterRequest extends Request {
  *       422:
  *         description: Unprocessable Entity (Invalid format or sequence)
  */
-app.post('/api/analyze', upload.single('file'), (req: MulterRequest, res: Response): any => {
+app.post('/api/analyze', upload.single('file'), (req: MulterRequest, res: Response): Response | undefined => {
 
     // If you want to learn more about req.file look at
     // https://github.com/expressjs/multer#API
@@ -96,7 +96,7 @@ app.post('/api/analyze', upload.single('file'), (req: MulterRequest, res: Respon
 
     const dnaSequence = parseDNAFromFASTA(fileData, req.body.direction!);
 
-    var results : AnalysisResult = analyzeDNA(dnaSequence);
+    const results : AnalysisResult = analyzeDNA(dnaSequence);
 
     results.RNASequence = req.body.direction == "5'->3'" ? transcribeCodingDNA(dnaSequence) : transcribeTemplateDNA(dnaSequence)
 

@@ -12,7 +12,7 @@ export function parseDNAFromFASTA(rawFASTA: string, direction: string): string {
     const lines = rawFASTA.split(/\r?\n/);
 
     //Grabs the next line after the header
-    var readingSeq = false;
+    let readingSeq = false;
     for (let i = 0; i < lines.length; i++) {
         if (lines[i][0] == ">") {
             readingSeq = true;
