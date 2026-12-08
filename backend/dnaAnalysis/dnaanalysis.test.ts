@@ -94,7 +94,7 @@ describe('analyzeDNA', () => {
 
     it('should return the complete DNA analysis', () => {
 
-        var expectedResult : AnalysisResult = {
+        const expectedResult : AnalysisResult = {
             rnaDownload: "",
             RNASequence: "",
             sequenceLength: 4,
@@ -107,7 +107,7 @@ describe('analyzeDNA', () => {
     });
 
     it('should handle an empty DNA sequence', () => {
-        var expectedResult : AnalysisResult = {
+        const expectedResult : AnalysisResult = {
             rnaDownload: "",
             RNASequence: "",
             sequenceLength: 0,

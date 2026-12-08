@@ -1,9 +1,4 @@
-
-import express, { Request, Response } from 'express';
-import cors from 'cors';
-import multer from 'multer';
-import crytpo from 'crypto'
-import { AnalysisResult, GCContent } from '../lib/transcription-analysis_types';
+import {Request, Response} from 'express';
 
 const transcriptionResults = new Map<string, SavedResult>();
 
@@ -19,7 +14,7 @@ interface SavedResult {
  */
 function CreateOutputFile(rna: string, inputFASTA: string) {
     // Get the header line
-    var outputFasta = inputFASTA.slice(0, inputFASTA.indexOf('\n'));
+    let outputFasta = inputFASTA.slice(0, inputFASTA.indexOf('\n'));
     outputFasta += `\n${rna}`
     return outputFasta;
 }
@@ -33,7 +28,7 @@ function CreateOutputFile(rna: string, inputFASTA: string) {
 */
 function SaveResults(fileName: string, rna: string, inputFASTA: string): string {
 
-    var outputFileName = fileName
+    let outputFileName = fileName
     if (fileName.indexOf('.') != -1) {
         outputFileName = fileName.substring(0, fileName.indexOf('.'));
     }
@@ -53,9 +48,7 @@ function SaveResults(fileName: string, rna: string, inputFASTA: string): string 
         transcriptionResults.delete(resultID);
     }, msToDeleteAfter);
 
-    const downloadURL = `/api/results/${resultID}`
-
-    return downloadURL;
+    return `/api/results/${resultID}`;
 }
 
 /**
@@ -79,6 +72,9 @@ function GetResults(req: Request, res: Response) {
 }
 
 export { GetResults, SaveResults }
-export const _testExports = process.env.NODE_ENV === 'test'
-    ? { transcriptionResults }
-    : undefined;
+export function getTestExports() {
+  if (process.env.NODE_ENV !== 'test') {
+    throw new Error('getTestExports() can only be called in test environments');
+  }
+  return { transcriptionResults };
+}
