@@ -1,4 +1,6 @@
-import {Request, Response} from 'express';
+
+import { Request, Response } from 'express';
+import { Sequence } from '../lib/transcription-analysis_types';
 
 const transcriptionResults = new Map<string, SavedResult>();
 
@@ -12,23 +14,21 @@ interface SavedResult {
  * @param rna 
  * @param inputFASTA The FASTA file lines expected in the format `> HEADER\nGBTAC `
  */
-function CreateOutputFile(rna: string, inputFASTA: string) {
+function CreateOutputFile(rna: string, header: string) {
     // Get the header line
-    let outputFasta = inputFASTA.slice(0, inputFASTA.indexOf('\n'));
-    outputFasta += `\n${rna}`
-    return outputFasta;
+    return `${header}\n${rna}`;
 }
 
 /**
  *  Saves the transcription results to be downloaded by the user later.
  * @param fileName - file name used as the default file name when downloading. Should be from the original file.
  * @param rna - The full RNA string after transcription to be used in the FASTA output.
- * @param inputFASTA - The FASTA file lines expected in the format `> HEADER\nGBTAC `
+ * @param inputFASTA - The header for the rna sequence.
  * @returns - The URL that the results can be downloaded at.
 */
-function SaveResults(fileName: string, rna: string, inputFASTA: string): string {
+function SaveResults(fileName: string, rnaSequence: Sequence): string {
 
-    let outputFileName = fileName
+    let outputFileName = fileName;
     if (fileName.indexOf('.') != -1) {
         outputFileName = fileName.substring(0, fileName.indexOf('.'));
     }
@@ -36,7 +36,7 @@ function SaveResults(fileName: string, rna: string, inputFASTA: string): string 
 
     const result: SavedResult = {
         fileName: outputFileName,
-        fileData: CreateOutputFile(rna, inputFASTA)
+        fileData: CreateOutputFile(rnaSequence.content, rnaSequence.header)
     }
 
 

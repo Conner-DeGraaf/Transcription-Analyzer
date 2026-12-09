@@ -2,9 +2,9 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import multer from 'multer';
-import { AnalysisResult } from '../lib/transcription-analysis_types';
+import { AnalysisResult, Sequence } from '../lib/transcription-analysis_types';
 import { GetResults, SaveResults } from './results';
-import { isNotValidDNASequence, isNotValidFastaFormat } from './validation/validation';
+import { findDNASequenceErrors, isNotValidFastaFormat } from './validation/validation';
 import { parseDNAFromFASTA } from './parse-dna';
 import { analyzeDNA } from './dnaAnalysis/dnaanalysis';
 import { transcribeCodingDNA, transcribeTemplateDNA } from './transcription/transcription';
@@ -88,8 +88,43 @@ interface MulterRequest extends Request {
     file?: Express.Multer.File;
     body: {
         direction?: string; // "5'->3'" or "3'->5'"
+        separateResults?: string;
     }
 }
+
+function GenerateAnalysisResultFromSequence(seq: Sequence, filename: string, direction: string, itterationIdentifier: string): AnalysisResult {
+    const result: AnalysisResult = analyzeDNA(seq);
+    result.header = seq.header;
+
+    // Add Transcription Results to AnalysisResult
+    result.RNASequence = {
+        header: seq.header, content: direction == "5'->3'" ? transcribeCodingDNA(seq.content) : transcribeTemplateDNA(seq.content)
+    }
+    result.rnaDownload = SaveResults(`${filename} (${itterationIdentifier})`, result.RNASequence);
+
+    return result;
+}
+
+function GenerateAnalysisResults(separateResults: boolean, dnaSequences: Array<Sequence>, filename: string, direction: string): Array<AnalysisResult> {
+    const results: Array<AnalysisResult> = [];
+    if (separateResults) {
+        for (let i = 0; i < dnaSequences.length; i++) {
+            results.push(GenerateAnalysisResultFromSequence(dnaSequences[i], filename, direction, i.toString()));
+        }
+    }
+    else {
+        const combinedSequence: Sequence = { content: "", header: "" };
+        if (dnaSequences.length > 1) combinedSequence.header = dnaSequences[0].header + ` and ${dnaSequences.length - 1} other sequences.`;
+        else combinedSequence.header = dnaSequences[0].header;
+
+        for (let i = 0; i < dnaSequences.length; i++) {
+            combinedSequence.content += dnaSequences[i].content;
+        }
+        results.push(GenerateAnalysisResultFromSequence(combinedSequence, filename, direction, ""));
+    }
+    return results;
+}
+
 /**
  * @openapi
  * /api/analyze:
@@ -136,19 +171,17 @@ app.post('/api/analyze', upload.single('file'), (req: MulterRequest, res: Respon
     // This is the raw file buffer that contains the uploaded FASTA file.
     const fileData = req.file.buffer.toString('utf-8');
 
-    if (isNotValidDNASequence(fileData)) {
-        return res.status(422).json({ error: 'Invalid DNA sequence.' });
+    const seqError = findDNASequenceErrors(fileData);
+    if (seqError != null) {
+        return res.status(422).json({ error: seqError });
     }
 
-    const dnaSequence = parseDNAFromFASTA(fileData, req.body.direction!);
+    const dnaSequences = parseDNAFromFASTA(fileData, req.body.direction!);
 
-    const results : AnalysisResult = analyzeDNA(dnaSequence);
+    const results = GenerateAnalysisResults(req.body.separateResults === "true", dnaSequences, req.file.filename, req.body.direction!);
 
-    results.RNASequence = req.body.direction == "5'->3'" ? transcribeCodingDNA(dnaSequence) : transcribeTemplateDNA(dnaSequence)
-
-    results.rnaDownload = SaveResults(req.file.originalname, results.RNASequence, fileData);
-
-    res.json(results);
+    if(req.body.separateResults === "true") res.json(results);
+    else res.json(results[0]);
 });
 /**
  * @openapi

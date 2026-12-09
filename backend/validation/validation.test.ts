@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isNotValidDNASequence, isNotValidFastaFormat } from './validation';
+import { findDNASequenceErrors, isNotValidFastaFormat } from './validation';
 
 const VALID_FASTA = '>sample\nACG';
 
@@ -24,7 +24,7 @@ describe('isNotValidFastaFormat', () => {
             { filename: 'SEQUENCE.FA' },
             { filename: 'my.genome.v2.fa' },
         ])('Should accept the filename $filename', ({ filename }) => {
-            expect(isNotValidFastaFormat(fastaFile(filename))).toBe(false);
+            expect(isNotValidFastaFormat(fastaFile(filename))).not.toBe(null);
         });
 
         it('Should reject a missing file', () => {
@@ -82,16 +82,16 @@ describe('isNotValidFastaFormat', () => {
             { name: 'leading blank lines', contents: '\n\n>one\nACGT' },
             { name: 'a byte order mark', contents: '\uFEFF>one\nACGT' },
         ])('Should accept $name', ({ contents }) => {
-            expect(isNotValidFastaFormat(fastaFile('sequence.fa', contents))).toBe(false);
+            expect(isNotValidFastaFormat(fastaFile('sequence.fa', contents))).not.toBeNull();
         });
 
         it('Should not check the bases themselves (that is isNotValidDNASequence)', () => {
-            expect(isNotValidFastaFormat(fastaFile('sequence.fa', '>one\nNNNN'))).toBe(false);
+            expect(isNotValidFastaFormat(fastaFile('sequence.fa', '>one\nNNNN'))).not.toBeNull();
         });
     });
 });
 
-describe('isNotValidDNASequence', () => {
+describe('findDNASequenceErrors', () => {
     describe('FR-10', () => {
         it.each([
             { name: 'an empty string', input: '' },
@@ -99,7 +99,7 @@ describe('isNotValidDNASequence', () => {
             { name: 'a header with no sequence', input: '>a\n' },
             { name: 'several headers and no sequences', input: '>a\n>b\n' },
         ])('Should reject $name', ({ input }) => {
-            expect(isNotValidDNASequence(input)).toBe(true);
+            expect(findDNASequenceErrors(input)).not.toBeNull();
         });
     });
 
@@ -115,7 +115,7 @@ describe('isNotValidDNASequence', () => {
             { name: 'several records, each a multiple of 3', input: '>a\nACG\n>b\nGTACGT' },
             { name: 'wrapped lines totalling 6', input: '>a\nAC\nGT\nAC' },
         ])('Should accept $name', ({ input }) => {
-            expect(isNotValidDNASequence(input)).toBe(false);
+            expect(findDNASequenceErrors(input)).toBeNull();
         });
 
         it.each([
@@ -124,7 +124,7 @@ describe('isNotValidDNASequence', () => {
             { name: 'the RNA base U', input: 'ACGUAC' },
             { name: 'punctuation', input: 'ACG-AC' },
         ])('Should reject non-DNA characters ($name)', ({ input }) => {
-            expect(isNotValidDNASequence(input)).toBe(true);
+            expect(findDNASequenceErrors(input)).not.toBeNull();
         });
 
         describe('FR-34', () => {
@@ -137,7 +137,7 @@ describe('isNotValidDNASequence', () => {
                 ['two records, neither aligned, total is 6', '>a\nAC\n>b\nGTAC'],
                 ['one aligned and one not', '>a\nACG\n>b\nGT'],
             ])('Should reject %s', (_name, input) => {
-                expect(isNotValidDNASequence(input)).toBe(true);
+                expect(findDNASequenceErrors(input)).not.toBeNull();
             });
 
             it.each([
@@ -146,7 +146,7 @@ describe('isNotValidDNASequence', () => {
                 ['two aligned records', '>a\nACG\n>b\nGTACGT'],
                 ['no header at all', 'ACGTAC'],
             ])('Should accept %s', (_name, input) => {
-                expect(isNotValidDNASequence(input)).toBe(false);
+                expect(findDNASequenceErrors(input)).toBeNull();
             });
         });
     });
@@ -159,18 +159,18 @@ describe('Format check and sequence check together', () => {
     it('Should accept a well-formed upload with valid bases', () => {
         const file = fastaFile('sequence.fa', '>one\nACG\n>two\nTGCTAC');
         expect(isNotValidFastaFormat(file)).toBe(false);
-        expect(isNotValidDNASequence(sequenceText(file))).toBe(false);
+        expect(findDNASequenceErrors(sequenceText(file))).toBeNull();
     });
 
     it('Should pass the format check but fail the sequence check for an invalid base', () => {
         const file = fastaFile('sequence.fa', '>one\nACGNAC');
         expect(isNotValidFastaFormat(file)).toBe(false);
-        expect(isNotValidDNASequence(sequenceText(file))).toBe(true);
+        expect(findDNASequenceErrors(sequenceText(file))).not.toBeNull();
     });
 
     it('Should pass the format check but fail the sequence check when the length is not a multiple of 3', () => {
         const file = fastaFile('sequence.fa', '>one\nACGT');
         expect(isNotValidFastaFormat(file)).toBe(false);
-        expect(isNotValidDNASequence(sequenceText(file))).toBe(true);
+        expect(findDNASequenceErrors(sequenceText(file))).not.toBeNull();
     });
 });

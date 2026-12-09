@@ -2,13 +2,13 @@
  * Check if the DNA sequences in a FASTA file are valid (UC3).
  * The file's structure is assumed to have already been checked by isNotValidFastaFormat.
  * @param fileData A complete FASTA file's contents (headers are optional).
- * @returns True if the sequences aren't valid: the input is empty, a character is
+ * @returns Null if the sequence is valid, otherwise the reason for the sequence being invalid.
  * not A, C, G or T (case-insensitive), or any record's length is not a multiple of 3.
  * Whitespace and position markers such as [12] are ignored.
  */
-export function isNotValidDNASequence(fileData: string): boolean {
+export function findDNASequenceErrors(fileData: string): string | null {
     if (!fileData) {
-        return true;
+        return "Invalid DNA: No file data.";
     }
 
     // one bucket (for header-less input)
@@ -27,13 +27,17 @@ export function isNotValidDNASequence(fileData: string): boolean {
     // isNotValidFastaFormat rejects header-only records, so they're ignored here
     const sequences = records.filter((seq) => seq.length > 0);
     if (sequences.length === 0) {
-        return true;
+        return "Invalid DNA: Blank sequence, no actual DNA.";
     }
 
     // FR-11: only A, C, G, T (any case). FR-34: every record is a multiple of 3.
-    return sequences.some(
-        (seq) => seq.length % 3 !== 0 || !/^[ACGT]+$/i.test(seq)
-    );
+    if (sequences.some(
+        (seq) => seq.length % 3 !== 0
+    )) return "Invalid DNA: Sequence length is not a multiple of 3.";
+    if (sequences.some(
+        (seq) => !/^[ACGT]+$/i.test(seq)
+    )) return "Invalid DNA: Contains non ACGT sequences.";
+    return null;
 }
 
 /**

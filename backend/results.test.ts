@@ -4,12 +4,13 @@ import path from 'path'
 import app from './index'
 import { getTestExports, SaveResults } from './results'
 
-async function uploadTestFile(): Promise<Response> {
-    const filePath = path.resolve(__dirname, '../TestGenome.fa');
+async function uploadTestFile(fileName = '../TestGenome.fa', separateResults = false): Promise<Response> {
+    const filePath = path.resolve(__dirname, fileName);
     return await request(app)
         .post('/api/analyze')
         .attach('file', filePath)
-        .field('direction', "5'->3'");
+        .field('direction', "5'->3'")
+        .field('separateResults', separateResults);
 }
 
 describe('POST /api/results', () => {
@@ -23,7 +24,7 @@ describe('POST /api/results', () => {
     describe("FR-38", () => {
         it('Should give a valid download url for the output file.', async () => {
             const uploadRes = await uploadTestFile();
-            expect(uploadRes).toBeDefined();
+            expect(uploadRes.status).toBe(200);
             const res = await request(app).get(uploadRes.body.rnaDownload);
             expect(res.status).toBe(200);
             expect(res.text.substring(0, 20)).toBe(">ref|NC_000001.11|:2");
@@ -35,7 +36,7 @@ describe('POST /api/results', () => {
             expect(_testExports).toBeDefined();
             expect(_testExports?.transcriptionResults).toBeDefined();
             _testExports?.transcriptionResults.clear();
-            SaveResults('TESTFILENAME', 'UTA', '> TESTHEADER\nTCG');
+            SaveResults('TESTFILENAME', { content: 'UTA', header: '> TESTHEADER' });
 
             expect(_testExports?.transcriptionResults.size).toBe(1);
         });
@@ -43,7 +44,7 @@ describe('POST /api/results', () => {
             const _testExports = getTestExports()
             expect(_testExports).toBeDefined();
             expect(_testExports?.transcriptionResults).toBeDefined();
-            SaveResults('TESTFILENAME', 'UTA', '> TESTHEADER\nTCG');
+            SaveResults('TESTFILENAME', { content: 'UTA', header: '> TESTHEADER' });
 
             const generatedKey = _testExports.transcriptionResults.keys().next().value!;
             const storedResult = _testExports.transcriptionResults.get(generatedKey);
@@ -53,22 +54,35 @@ describe('POST /api/results', () => {
             const _testExports = getTestExports()
             expect(_testExports).toBeDefined();
             expect(_testExports?.transcriptionResults).toBeDefined();
-            SaveResults('TESTFILENAME', 'UTA', '> TESTHEADER\nTCG');
+            SaveResults('TESTFILENAME', { content: 'UTA', header: '> TESTHEADER' });
 
-            const generatedKey = _testExports.transcriptionResults.keys().next().value!;
-            const storedResult = _testExports.transcriptionResults.get(generatedKey);
+            expect(_testExports != null);
+            const generatedKey = _testExports!.transcriptionResults.keys().next().value!;
+            const storedResult = _testExports!.transcriptionResults.get(generatedKey);
             expect(storedResult?.fileData.substring(0, 12)).toBe("> TESTHEADER");
         });
-
         it('RNA is found on the second line of the transcription output file.', async () => {
             const _testExports = getTestExports()
             expect(_testExports).toBeDefined();
             expect(_testExports?.transcriptionResults).toBeDefined();
-            SaveResults('TESTFILENAME', 'UTA', '> TESTHEADER\nTCG');
-
-            const generatedKey = _testExports.transcriptionResults.keys().next().value!;
-            const storedResult = _testExports.transcriptionResults.get(generatedKey);
+            SaveResults('TESTFILENAME', { content: 'UTA', header: '> TESTHEADER' });
+            expect(_testExports != null);
+            const generatedKey = _testExports!.transcriptionResults.keys().next().value!;
+            const storedResult = _testExports!.transcriptionResults.get(generatedKey);
             expect(storedResult?.fileData.substring(storedResult?.fileData.indexOf('\n') + 1)).toBe("UTA");
+        });
+        
+        it('RNA results can be found in a file per sequence.', async () => {
+            const uploadRes = await uploadTestFile('../TestGenomeMultipleSeq.fa', true);
+            expect(uploadRes.body.error).toBeUndefined();
+            
+            expect(uploadRes).toBeDefined();
+            for(let i = 0; i < 3; i++)
+            {
+                const res = await request(app).get(uploadRes.body[i].rnaDownload);
+                expect(res.status).toBe(200);
+                expect(res.text.substring(0, 20)).toBe(">ref|NC_000001.11|:2");
+            }
         });
     })
 }
