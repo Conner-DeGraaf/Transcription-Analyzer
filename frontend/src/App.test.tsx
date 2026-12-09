@@ -64,7 +64,7 @@ describe('App Component', () => {
       formData.append('direction', "5'->3'");
 
       await waitFor(() => 
-        expect(postSpy).toHaveBeenCalledWith('http://localhost:3420/api/analyze', formData)
+        expect(postSpy).toHaveBeenCalledWith('/api/analyze', formData)
       );
     })
   })

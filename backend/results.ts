@@ -48,9 +48,7 @@ function SaveResults(fileName: string, rnaSequence: Sequence): string {
         transcriptionResults.delete(resultID);
     }, msToDeleteAfter);
 
-    const downloadURL = `/api/results/${resultID}`
-
-    return downloadURL;
+    return `/api/results/${resultID}`;
 }
 
 /**
@@ -74,6 +72,9 @@ function GetResults(req: Request, res: Response) {
 }
 
 export { GetResults, SaveResults }
-export const _testExports = process.env.NODE_ENV === 'test'
-    ? { transcriptionResults }
-    : undefined;
+export function getTestExports() {
+  if (process.env.NODE_ENV !== 'test') {
+    throw new Error('getTestExports() can only be called in test environments');
+  }
+  return { transcriptionResults };
+}

@@ -40,7 +40,7 @@ function App() {
     try {
 
       console.log("Posting");
-      const response = await axios.post<AnalysisResult>('http://localhost:3420/api/analyze', formData);
+      const response = await axios.post<AnalysisResult>('/api/analyze', formData);
       if(response.data && response.data.gc) setResult(response.data);
       setUploadError(null);
 

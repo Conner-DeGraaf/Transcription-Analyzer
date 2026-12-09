@@ -1,11 +1,10 @@
 
 import { Sequence } from '../lib/transcription-analysis_types'
 /**
- * Only parses the first sequence in a file.
- * probably either error out when given multiple sequences, concat sequences, or at least notify the user only the first sequence was used. 
+ * Parses out raw DNA sequences from an already validated rawFASTA file. Removes section markers.
  * @param rawFASTA The contents fo the FASTA file
- * @param rawFASTA Either "5'->3'" or "3'->5'"
- * @returns a string of dna 
+ * @param direction Either "5'->3'" or "3'->5'"
+ * @returns a string of dna
  */
 export function parseDNAFromFASTA(rawFASTA: string, direction: string): Array<Sequence> {
     if(!(["5'->3'","3'->5'"].includes(direction))) throw new Error("direction is invalid, must be either 5'->3' or 3'->5'");
