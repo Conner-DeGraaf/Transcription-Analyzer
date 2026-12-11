@@ -58,8 +58,6 @@ function App() {
 
       console.log("Posting");
       const response = await axios.post<AnalysisResult | AnalysisResult[]>('/api/analyze', formData);
-      
-      console.log(response.data)
 
       const results = Array.isArray(response.data) ? response.data : [response.data];
       if (results.length === 0) {

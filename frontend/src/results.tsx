@@ -2,6 +2,13 @@
 import type { AnalysisResult } from '../../lib/transcription-analysis_types';
 import './App.css';
 
+/**
+ * Displays analysis details for each sequence and provides one download
+ * containing all results in FASTA format.
+ * @param props.results - Sequence analysis results to display.
+ * @param props.fileName - Uploaded filename used to create the download filename.
+ * @param props.downloadUrl - URL for the generated FASTA download.
+ */
 export function AnalysisView({ results, fileName, downloadUrl }: { results: AnalysisResult[]; fileName: string; downloadUrl: string }) {
     const downloadFileName = `${fileName.replace(/\.[^.]+$/, '') || 'transcription'}.transcribed.frn`;
 
