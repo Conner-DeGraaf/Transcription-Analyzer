@@ -9,15 +9,6 @@ interface SavedResult {
     fileData: string
 }
 
-/**
- * Creates the text of an output .fasta given the original file contents it came from and the rna after transcription.
- * @param rna 
- * @param inputFASTA The FASTA file lines expected in the format `> HEADER\nGBTAC `
- */
-function CreateOutputFile(rna: string, header: string) {
-    // Get the header line
-    return `${header}\n${rna}`;
-}
 
 /**
  *  Saves the transcription results to be downloaded by the user later.
@@ -26,17 +17,17 @@ function CreateOutputFile(rna: string, header: string) {
  * @param inputFASTA - The header for the rna sequence.
  * @returns - The URL that the results can be downloaded at.
 */
-function SaveResults(fileName: string, rnaSequence: Sequence): string {
+function SaveResults(fileName: string, sequencesToSave: Sequence[], fileExt : string = ".transcribed.frn"): string {
 
     let outputFileName = fileName;
     if (fileName.indexOf('.') != -1) {
         outputFileName = fileName.substring(0, fileName.indexOf('.'));
     }
-    outputFileName += ".transcribed.frn";
+    outputFileName += fileExt;
 
     const result: SavedResult = {
         fileName: outputFileName,
-        fileData: CreateOutputFile(rnaSequence.content, rnaSequence.header)
+        fileData: sequencesToSave.map(s => `${s.header}\n${s.content}`).join('\n\n')
     }
 
 
