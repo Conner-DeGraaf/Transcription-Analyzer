@@ -18,10 +18,8 @@ export function AnalysisView({ results }: { results: AnalysisResult[]; }) {
             {results.map((result, index) => {
                 const gcTotal = result.gc.guaninePercent + result.gc.cytosinePercent;
                 let combinedProteinText = "";
-                if(result.translatedSequences)
-                {
-                    for(let i = 0; i < result.translatedSequences.length; i++)
-                    {
+                if (result.translatedSequences) {
+                    for (let i = 0; i < result.translatedSequences.length; i++) {
                         combinedProteinText += result.translatedSequences[i].header + "\n";
                         combinedProteinText += result.translatedSequences[i].content + "\n";
                     }
@@ -39,12 +37,22 @@ export function AnalysisView({ results }: { results: AnalysisResult[]; }) {
                             </div>
                             <h3>mRNA:</h3>
                             <pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto text-sm text-left font-mono border border-slate-800">
-                                {result.RNASequence.content.substring(0,2000)}
+                                {result.RNASequence.content.substring(0, 2000)}
                             </pre>
 
-                            <h3>Protein:</h3>
+                            <div className="relative">
+                                <p className="peer underline decoration-dotted">Protein</p>
+
+                                <span
+                                    className="bottom-full left-1/2 -translate-x-1/2 absolute
+                                text-stone-50 text-xs bg-stone-800 opacity-0 px-2 py-1 rounded-md w-max
+                                -translate-y-0.5 peer-hover:-translate-y-1 peer-hover:opacity-100 transition-all"
+                                >
+                                    All proteins starting from start codons and ending on end codons.
+                                </span>
+                            </div>
                             <pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto text-sm text-left font-mono border border-slate-800">
-                                {combinedProteinText.substring(0,2000)}
+                                {combinedProteinText.substring(0, 2000)}
                             </pre>
 
                             <div className='flex w-full items-center justify-evenly'>
