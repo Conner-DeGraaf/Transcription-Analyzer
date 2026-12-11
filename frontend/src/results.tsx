@@ -42,7 +42,7 @@ export function AnalysisView({ results }: { results: AnalysisResult[]; }) {
                                 {result.RNASequence.content.substring(0,2000)}
                             </pre>
 
-                            <h3>Protien:</h3>
+                            <h3>Protein:</h3>
                             <pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto text-sm text-left font-mono border border-slate-800">
                                 {combinedProteinText.substring(0,2000)}
                             </pre>
