@@ -121,9 +121,9 @@ function App() {
               onChange={handleSeperateResults}
               disabled={!file||loading}
               required>
-              <option value="">Resulting Sequences</option>
-              <option value="true">2 or More</option>
-              <option value="false">Just 1</option>
+              <option value="">Combine Sequences?</option>
+              <option value="true">One analysis per input sequence</option>
+              <option value="false">One combined analysis</option>
             </select>
           </div>
           <div>
@@ -142,7 +142,7 @@ function App() {
           </div>
         )}
         {result && file && downloadUrl && (
-          <AnalysisView results={result} fileName={file.name} downloadUrl={downloadUrl} />
+          <AnalysisView results={result} />
         )}
       </div>
       </section>
