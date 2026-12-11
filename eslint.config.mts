@@ -6,7 +6,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import react from 'eslint-plugin-react';
 
 export default defineConfig([
-  globalIgnores(["docs/**"]),
+  globalIgnores(["docs/**", "**/dist/**", "**/coverage/**"]),
   { files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"], plugins: { js }, extends: ["js/recommended"], languageOptions: { globals: globals.browser } },
   tseslint.configs.recommended,
   pluginReact.configs.flat.recommended,
