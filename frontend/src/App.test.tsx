@@ -103,7 +103,7 @@ describe('App Component', () => {
     const user = userEvent.setup();
     await user.upload(screen.getByLabelText('Upload FASTA file'), getDummyFile());
     await user.selectOptions(screen.getByLabelText('Direction of Strand'), "5'->3'");
-    await user.selectOptions(screen.getByLabelText('Multiple Sequences'), 'true');
+    await user.selectOptions(screen.getByLabelText('Resulting Sequences for output'), 'true');
     fireEvent.submit(screen.getByRole('button', { name: /Run Analysis/i }).closest('form')!);
 
     expect(await screen.findByText('> Sequence one')).toBeInTheDocument();
@@ -113,7 +113,7 @@ describe('App Component', () => {
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     await expect(createObjectURL.mock.calls[0][0].text()).resolves.toBe(
-      '> Sequence one\nAUG\n> Sequence two\nGCA\n'
+      '> Sequence one\nAUG\n\n> Sequence two\nGCA\n\n'
     );
   });
 
@@ -130,7 +130,7 @@ describe('App Component', () => {
     const user = userEvent.setup();
     await user.upload(screen.getByLabelText('Upload FASTA file'), getDummyFile());
     await user.selectOptions(screen.getByLabelText('Direction of Strand'), "5'->3'");
-    await user.selectOptions(screen.getByLabelText('Multiple Sequences'), 'false');
+    await user.selectOptions(screen.getByLabelText('Resulting Sequences for output'), 'false');
     fireEvent.submit(screen.getByRole('button', { name: /Run Analysis/i }).closest('form')!);
 
     expect(await screen.findByText('> Combined sequences')).toBeInTheDocument();
