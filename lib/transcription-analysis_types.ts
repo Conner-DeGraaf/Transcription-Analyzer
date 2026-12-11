@@ -6,7 +6,9 @@ interface AnalysisResult{
     gc: GCContent,
     // Transcription
     RNASequence: Sequence,
-    rnaDownload: string
+    translatedSequences: Array<Sequence>,
+    rnaDownload: string,
+    translatedSequencesDownload: string
 }
 
 interface GCContent{

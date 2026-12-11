@@ -8,6 +8,8 @@ import { findDNASequenceErrors, isNotValidFastaFormat } from './validation/valid
 import { parseDNAFromFASTA } from './parse-dna';
 import { analyzeDNA } from './dnaAnalysis/dnaanalysis';
 import { transcribeCodingDNA, transcribeTemplateDNA } from './transcription/transcription';
+import { translateMRNA } from './aminoAcidTranslation/aminoAcid';
+import { findCodingRegions } from './Start_Stop_Codon_Detection/Start_Stop_Codon';
 
 import swaggerUi from 'swagger-ui-express';
 
@@ -89,18 +91,33 @@ interface MulterRequest extends Request {
     body: {
         direction?: string; // "5'->3'" or "3'->5'"
         separateResults?: string;
+        transcribeCodingRegions?: string;
     }
 }
 
-function GenerateAnalysisResultFromSequence(seq: Sequence, filename: string, direction: string, itterationIdentifier: string): AnalysisResult {
+function GenerateAnalysisResultFromSequence(seq: Sequence, filename: string, direction: string, iterationIdentifier: string): AnalysisResult {
     const result: AnalysisResult = analyzeDNA(seq);
     result.header = seq.header;
 
     // Add Transcription Results to AnalysisResult
     result.RNASequence = {
-        header: seq.header, content: direction == "5'->3'" ? transcribeCodingDNA(seq.content) : transcribeTemplateDNA(seq.content)
+        header: seq.header,
+        content: direction == "5'->3'" ? transcribeCodingDNA(seq.content) : transcribeTemplateDNA(seq.content)
     }
-    result.rnaDownload = SaveResults(`${filename} (${itterationIdentifier})`, result.RNASequence);
+    result.rnaDownload = SaveResults(`${filename} (${iterationIdentifier})`, [result.RNASequence]);
+
+    const codingRegions : string[] = findCodingRegions(result.RNASequence.content);
+    
+    result.translatedSequences = [];
+    for(let i = 0; i < codingRegions.length; i++)
+    {
+      result.translatedSequences.push({
+        header: seq.header + ` Translated ${i}`,
+        content: translateMRNA(codingRegions[i])
+      })
+    }
+
+    result.translatedSequencesDownload = SaveResults(`${filename} (${iterationIdentifier})`, result.translatedSequences, ".translated.faa")
 
     return result;
 }
@@ -109,7 +126,7 @@ function GenerateAnalysisResults(separateResults: boolean, dnaSequences: Array<S
     const results: Array<AnalysisResult> = [];
     if (separateResults) {
         for (let i = 0; i < dnaSequences.length; i++) {
-            results.push(GenerateAnalysisResultFromSequence(dnaSequences[i], filename, direction, i.toString()));
+            results.push(GenerateAnalysisResultFromSequence(dnaSequences[i], filename, direction, (i).toString()));
         }
     }
     else {
@@ -179,7 +196,7 @@ app.post('/api/analyze', upload.single('file'), (req: MulterRequest, res: Respon
     const dnaSequences = parseDNAFromFASTA(fileData, req.body.direction!);
 
     const results = GenerateAnalysisResults(req.body.separateResults === "true", dnaSequences, req.file.filename, req.body.direction!);
-
+    
     if(req.body.separateResults === "true") res.json(results);
     else res.json(results[0]);
 });
