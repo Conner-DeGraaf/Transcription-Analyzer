@@ -14,7 +14,7 @@
 <section class="tsd-panel">
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="saveresults"><span class="tsd-kind-call-signature">SaveResults</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">fileName</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">rna</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">inputFASTA</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><a href="#saveresults" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="saveresults"><span class="tsd-kind-call-signature">SaveResults</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">fileName</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">sequencesToSave</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/lib_transcription-analysis_types.Sequence.html" class="tsd-signature-type tsd-kind-interface">Sequence</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">fileExt</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><a href="#saveresults" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Saves the transcription results to be downloaded by the user later.</p>
 </div>
@@ -24,18 +24,14 @@
 <li><span><span class="tsd-kind-parameter">fileName</span>: <span class="tsd-signature-type">string</span></span>
 <div class="tsd-comment tsd-typography"><p>file name used as the default file name when downloading. Should be from the original file.</p>
 </div></li>
-<li><span><span class="tsd-kind-parameter">rna</span>: <span class="tsd-signature-type">string</span></span>
-<div class="tsd-comment tsd-typography"><p>The full RNA string after transcription to be used in the FASTA output.</p>
-</div></li>
-<li><span><span class="tsd-kind-parameter">inputFASTA</span>: <span class="tsd-signature-type">string</span></span>
-<div class="tsd-comment tsd-typography"><p>The FASTA file lines expected in the format <code>&gt; HEADER\nGBTAC </code></p>
-</div></li></ul></div>
+<li><span><span class="tsd-kind-parameter">sequencesToSave</span>: <a href="../interfaces/lib_transcription-analysis_types.Sequence.html" class="tsd-signature-type tsd-kind-interface">Sequence</a><span class="tsd-signature-symbol">[]</span></span></li>
+<li><span><span class="tsd-kind-parameter">fileExt</span>: <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;.transcribed.frn&quot;</span></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">string</span></h4><ul>
 <li>The URL that the results can be downloaded at.</li>
 </ul>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Conner-DeGraaf/Transcription-Analyzer/blob/b02ce6c4dec54025e414c85f439ccb553979f3a8/backend/results.ts#L34">backend/results.ts:34</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/Conner-DeGraaf/Transcription-Analyzer/blob/99c4cb0da480a744a7b0460346a0d33c4a36c88a/backend/results.ts#L20">backend/results.ts:20</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

@@ -82,7 +82,9 @@ export function analyzeDNA(seq: Sequence): AnalysisResult {
         nucleotideLength: seq.content.length,
         RNASequence: {content: "", header: ""},
         rnaDownload: "",
-        gc: calculateGCContent(seq.content)
+        gc: calculateGCContent(seq.content),
+        translatedSequences: [],
+        translatedSequencesDownload: ""
     };
 }
 

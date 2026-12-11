@@ -102,7 +102,9 @@ describe('analyzeDNA', () => {
             gc: {
                 guaninePercent: 25,
                 cytosinePercent: 25
-            }
+            },
+            translatedSequences: [],
+            translatedSequencesDownload: ""
         }
         expect(analyzeDNA({content: "ATGC", header: "> TESTHEADER"})).toEqual(expectedResult);
     });
@@ -116,7 +118,9 @@ describe('analyzeDNA', () => {
             gc: {
                 guaninePercent: 0,
                 cytosinePercent: 0
-            }
+            },
+            translatedSequences: [],
+            translatedSequencesDownload: ""
         }
         expect(analyzeDNA({content: "", header: "> TESTHEADER"})).toEqual(expectedResult);
 
