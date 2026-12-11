@@ -195,7 +195,7 @@ app.post('/api/analyze', upload.single('file'), (req: MulterRequest, res: Respon
 
     const dnaSequences = parseDNAFromFASTA(fileData, req.body.direction!);
 
-    const results = GenerateAnalysisResults(req.body.separateResults === "true", dnaSequences, req.file.filename, req.body.direction!);
+    const results = GenerateAnalysisResults(req.body.separateResults === "true", dnaSequences, req.file.originalname, req.body.direction!);
     
     if(req.body.separateResults === "true") res.json(results);
     else res.json(results[0]);
