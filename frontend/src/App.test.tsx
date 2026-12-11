@@ -3,8 +3,9 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axios from 'axios';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import App from './App';
+import type { AnalysisResult } from '../../lib/transcription-analysis_types';
 
 // This file can be used to write frontend unit tests
 
@@ -16,6 +17,21 @@ function getDummyFile(): File
 {
   return new File(['> TESTHEADER\nATCG'], 'dna.fasta', { type: 'text/plain' });
 }
+
+function getDummyResult(header: string, content: string): AnalysisResult {
+  return {
+    header,
+    nucleotideLength: content.length,
+    gc: { guaninePercent: 25, cytosinePercent: 25 },
+    RNASequence: { header, content },
+    rnaDownload: '/api/results/test'
+  };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe('App Component', () => {
   describe("FR-01", () => {
@@ -45,7 +61,7 @@ describe('App Component', () => {
     it('DNA Analysis can be requested', async () =>
     {
       const user = userEvent.setup();
-      const postSpy = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} });
+      const postSpy = vi.spyOn(axios, 'post').mockResolvedValue({ data: [] });
 
       render(<App />);
       const input = screen.getByLabelText('Upload FASTA file'); // the file input. Make sure to update this if you change the label
@@ -62,12 +78,65 @@ describe('App Component', () => {
       const formData = new FormData();
       formData.append('file', dummyFile);
       formData.append('direction', "5'->3'");
+      formData.append('separateResults', '');
 
       await waitFor(() => 
         expect(postSpy).toHaveBeenCalledWith('/api/analyze', formData)
       );
     })
   })
+
+  it('renders array results together with one download for the uploaded file', async () => {
+    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:combined-results');
+    vi.stubGlobal('URL', {
+      createObjectURL,
+      revokeObjectURL: vi.fn()
+    });
+    vi.spyOn(axios, 'post').mockResolvedValue({
+      data: [
+        getDummyResult('> Sequence one', 'AUG'),
+        getDummyResult('> Sequence two', 'GCA')
+      ]
+    });
+
+    render(<App />);
+    const user = userEvent.setup();
+    await user.upload(screen.getByLabelText('Upload FASTA file'), getDummyFile());
+    await user.selectOptions(screen.getByLabelText('Direction of Strand'), "5'->3'");
+    await user.selectOptions(screen.getByLabelText('Multiple Sequences'), 'true');
+    fireEvent.submit(screen.getByRole('button', { name: /Run Analysis/i }).closest('form')!);
+
+    expect(await screen.findByText('> Sequence one')).toBeInTheDocument();
+    expect(screen.getByText('> Sequence two')).toBeInTheDocument();
+    const download = await screen.findByRole('link', { name: 'Download complete RNA FASTA' });
+    expect(download).toHaveAttribute('download', 'dna.transcribed.frn');
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    await expect(createObjectURL.mock.calls[0][0].text()).resolves.toBe(
+      '> Sequence one\nAUG\n> Sequence two\nGCA\n'
+    );
+  });
+
+  it('also accepts a single combined result object', async () => {
+    vi.stubGlobal('URL', {
+      createObjectURL: vi.fn(() => 'blob:combined-results'),
+      revokeObjectURL: vi.fn()
+    });
+    vi.spyOn(axios, 'post').mockResolvedValue({
+      data: getDummyResult('> Combined sequences', 'AUGGCA')
+    });
+
+    render(<App />);
+    const user = userEvent.setup();
+    await user.upload(screen.getByLabelText('Upload FASTA file'), getDummyFile());
+    await user.selectOptions(screen.getByLabelText('Direction of Strand'), "5'->3'");
+    await user.selectOptions(screen.getByLabelText('Multiple Sequences'), 'false');
+    fireEvent.submit(screen.getByRole('button', { name: /Run Analysis/i }).closest('form')!);
+
+    expect(await screen.findByText('> Combined sequences')).toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
   // TODO: FR27-29
 
   // TODO: Implement this when the front end fully displays the RNA URL:

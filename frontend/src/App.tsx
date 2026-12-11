@@ -1,5 +1,5 @@
 /* Front loading page for website */
-import { useState, ChangeEvent } from 'react';
+import { useEffect, useState, ChangeEvent } from 'react';
 import axios from 'axios';
 import './App.css';
 import {AnalysisView} from "./results.tsx";
@@ -8,24 +8,40 @@ import { AnalysisResult } from '../../lib/transcription-analysis_types'
 
 function App() {
   const [file, setFile] = useState<File | null>(null);
-  const [direction, setDirection] = useState("");
-  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [direction, setDirection] = useState<string>("");
+  const [seprateResults, setSeperateResults] = useState<string>("");
+  const [result, setResult] = useState<AnalysisResult[] | null>(null);
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    return () => {
+      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    };
+  }, [downloadUrl]);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setFile(e.target.files[0]);
       setResult(null);
+      setDownloadUrl(null);
     }
   };
 
   const handleDirectionChange = (e: ChangeEvent<HTMLSelectElement>) => {
-  if (e.target.value) {
-    setDirection(e.target.value);
-    setResult(null);
-  }
-};
+    if (e.target.value) {
+      setDirection(e.target.value);
+      setResult(null);
+    }
+  };
+
+  const handleSeperateResults = (e: ChangeEvent<HTMLSelectElement>) => {
+    if (e.target.value) {
+      setSeperateResults(e.target.value);
+      setResult(null);
+    }
+  };
 
   const handleUpload = async (e: ChangeEvent<HTMLFormElement>) => {
     console.log("handling upload");
@@ -36,12 +52,26 @@ function App() {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('direction', direction);
+    formData.append('separateResults', seprateResults);
 
     try {
 
       console.log("Posting");
-      const response = await axios.post<AnalysisResult>('/api/analyze', formData);
-      if(response.data && response.data.gc) setResult(response.data);
+      const response = await axios.post<AnalysisResult | AnalysisResult[]>('/api/analyze', formData);
+      
+      console.log(response.data)
+
+      const results = Array.isArray(response.data) ? response.data : [response.data];
+      if (results.length === 0) {
+        throw new Error('No sequence results were returned.');
+      }
+      
+      const fastaContent = results
+        .map(({ RNASequence }) => `${RNASequence.header.replace(/[\r\n]+$/, '')}\n${RNASequence.content}\n`)
+        .join('\n') + '\n';
+      const fastaFile = new Blob([fastaContent], { type: 'text/plain' });
+      setDownloadUrl(URL.createObjectURL(fastaFile));
+      setResult(results);
       setUploadError(null);
 
       console.log("Response Received " + JSON.stringify(response.data));
@@ -65,16 +95,16 @@ function App() {
       <section id="center">
         <h1 className='font-display'>Transcription Analyzer</h1>
         <div className='bg-[#1E293B] shadow-md rounded-xl p-10 m-10'>
-          <form onSubmit={handleUpload} className='grid grid-cols-1 lg:grid-cols-2 mb-5 space-y-3 lg:space-y-1'>
-          <div className='flex mx-1'>
-            <input
+          <form onSubmit={handleUpload} className='mb-5 space-y-3 lg:space-y-1'>
+          <input
               type="file"
               onChange={handleFileChange}
               aria-label="Upload FASTA file"
               accept=".fa,.fasta,.fna,.ffn,.fas" // Explicitly don't include .faa because those are for amino acid sequences
-              className='font-display w-full h-full rounded-md bg-[#334155] text-[#F8FAFC] p-2 mx-1'
+              className='font-display w-full h-full rounded-md bg-[#334155] text-[#F8FAFC] p-2'
               required
             />
+          <div className='grid grid-cols-2 gap-2'>
             <select
               name="direction"
               aria-label="Direction of Strand"
@@ -85,6 +115,17 @@ function App() {
               <option value="">Direction</option>
               <option value="5'->3'">{"5' -> 3'"}</option>
               <option value="3'->5'">{"3' -> 5'"}</option>
+            </select>
+            <select
+              name="resulting sequences"
+              aria-label="Resulting Sequences for output"
+              className='font-display rounded-md bg-[#334155] text-[#F8FAFC] p-2'
+              onChange={handleSeperateResults}
+              disabled={!file||loading}
+              required>
+              <option value="">Resulting Sequences</option>
+              <option value="true">2 or More</option>
+              <option value="false">Just 1</option>
             </select>
           </div>
           <div>
@@ -102,7 +143,9 @@ function App() {
             <p>There was an error: {uploadError}</p>
           </div>
         )}
-        {result && (<AnalysisView result={result} />)}
+        {result && file && downloadUrl && (
+          <AnalysisView results={result} fileName={file.name} downloadUrl={downloadUrl} />
+        )}
       </div>
       </section>
 
