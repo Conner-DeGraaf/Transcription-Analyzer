@@ -1,5 +1,5 @@
 /* Front loading page for website */
-import { useEffect, useState, ChangeEvent } from 'react';
+import { useState, ChangeEvent } from 'react';
 import axios from 'axios';
 import './App.css';
 import {AnalysisView} from "./results.tsx";
@@ -11,21 +11,14 @@ function App() {
   const [direction, setDirection] = useState<string>("");
   const [seprateResults, setSeperateResults] = useState<string>("");
   const [result, setResult] = useState<AnalysisResult[] | null>(null);
-  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
-  useEffect(() => {
-    return () => {
-      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-    };
-  }, [downloadUrl]);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setFile(e.target.files[0]);
       setResult(null);
-      setDownloadUrl(null);
     }
   };
 
@@ -64,11 +57,6 @@ function App() {
         throw new Error('No sequence results were returned.');
       }
       
-      const fastaContent = results
-        .map(({ RNASequence }) => `${RNASequence.header.replace(/[\r\n]+$/, '')}\n${RNASequence.content}\n`)
-        .join('\n') + '\n';
-      const fastaFile = new Blob([fastaContent], { type: 'text/plain' });
-      setDownloadUrl(URL.createObjectURL(fastaFile));
       setResult(results);
       setUploadError(null);
 
@@ -141,7 +129,7 @@ function App() {
             <p>There was an error: {uploadError}</p>
           </div>
         )}
-        {result && file && downloadUrl && (
+        {result && file && (
           <AnalysisView results={result} />
         )}
       </div>

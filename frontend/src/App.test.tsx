@@ -24,7 +24,9 @@ function getDummyResult(header: string, content: string): AnalysisResult {
     nucleotideLength: content.length,
     gc: { guaninePercent: 25, cytosinePercent: 25 },
     RNASequence: { header, content },
-    rnaDownload: '/api/results/test'
+    rnaDownload: '/api/results/test',
+    translatedSequences: [],
+    translatedSequencesDownload: '/api/results/test'
   };
 }
 
@@ -86,12 +88,7 @@ describe('App Component', () => {
     })
   })
 
-  it('renders array results together with one download for the uploaded file', async () => {
-    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:combined-results');
-    vi.stubGlobal('URL', {
-      createObjectURL,
-      revokeObjectURL: vi.fn()
-    });
+  it('renders array results together with a download per AnalysisResult', async () => {
     vi.spyOn(axios, 'post').mockResolvedValue({
       data: [
         getDummyResult('> Sequence one', 'AUG'),
@@ -108,13 +105,9 @@ describe('App Component', () => {
 
     expect(await screen.findByText('> Sequence one')).toBeInTheDocument();
     expect(screen.getByText('> Sequence two')).toBeInTheDocument();
-    const download = await screen.findByRole('link', { name: 'Download complete RNA FASTA' });
-    expect(download).toHaveAttribute('download', 'dna.transcribed.frn');
-    expect(screen.getAllByRole('link')).toHaveLength(1);
-    expect(createObjectURL).toHaveBeenCalledTimes(1);
-    await expect(createObjectURL.mock.calls[0][0].text()).resolves.toBe(
-      '> Sequence one\nAUG\n\n> Sequence two\nGCA\n\n'
-    );
+    const downloads = await screen.findAllByRole('link', { name: 'Download RNA FASTA' });
+    expect(downloads[0]).toHaveAttribute('download');
+    expect(downloads).toHaveLength(2);
   });
 
   it('also accepts a single combined result object', async () => {
@@ -134,7 +127,7 @@ describe('App Component', () => {
     fireEvent.submit(screen.getByRole('button', { name: /Run Analysis/i }).closest('form')!);
 
     expect(await screen.findByText('> Combined sequences')).toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'Download RNA FASTA' })).toHaveLength(1);
   });
 
   // TODO: FR27-29

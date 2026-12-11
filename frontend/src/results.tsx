@@ -18,10 +18,13 @@ export function AnalysisView({ results }: { results: AnalysisResult[]; }) {
             {results.map((result, index) => {
                 const gcTotal = result.gc.guaninePercent + result.gc.cytosinePercent;
                 let combinedProteinText = "";
-                for(let i = 0; i < result.translatedSequences.length; i++)
+                if(result.translatedSequences)
                 {
-                    combinedProteinText += result.translatedSequences[i].header + "\n";
-                    combinedProteinText += result.translatedSequences[i].content + "\n";
+                    for(let i = 0; i < result.translatedSequences.length; i++)
+                    {
+                        combinedProteinText += result.translatedSequences[i].header + "\n";
+                        combinedProteinText += result.translatedSequences[i].content + "\n";
+                    }
                 }
 
                 return (
