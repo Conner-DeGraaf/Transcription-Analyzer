@@ -3,37 +3,37 @@ import { translateMRNA } from './aminoAcid';
 
 describe('mRNA translation', () => {
     it.each([
-        ['UUU', 'Phe'], ['UUC', 'Phe'], ['UUA', 'Leu'], ['UUG', 'Leu'],
-        ['UCU', 'Ser'], ['UCC', 'Ser'], ['UCA', 'Ser'], ['UCG', 'Ser'],
-        ['UAU', 'Tyr'], ['UAC', 'Tyr'], ['UAA', ''], ['UAG', ''],
-        ['UGU', 'Cys'], ['UGC', 'Cys'], ['UGA', ''], ['UGG', 'Trp'],
+        ['UUU', 'F'], ['UUC', 'F'], ['UUA', 'L'], ['UUG', 'L'],
+        ['UCU', 'S'], ['UCC', 'S'], ['UCA', 'S'], ['UCG', 'S'],
+        ['UAU', 'Y'], ['UAC', 'Y'], ['UAA', ''], ['UAG', ''],
+        ['UGU', 'C'], ['UGC', 'C'], ['UGA', ''], ['UGG', 'W'],
 
-        ['CUU', 'Leu'], ['CUC', 'Leu'], ['CUA', 'Leu'], ['CUG', 'Leu'],
-        ['CCU', 'Pro'], ['CCC', 'Pro'], ['CCA', 'Pro'], ['CCG', 'Pro'],
-        ['CAU', 'His'], ['CAC', 'His'], ['CAA', 'Gln'], ['CAG', 'Gln'],
-        ['CGU', 'Arg'], ['CGC', 'Arg'], ['CGA', 'Arg'], ['CGG', 'Arg'],
+        ['CUU', 'L'], ['CUC', 'L'], ['CUA', 'L'], ['CUG', 'L'],
+        ['CCU', 'P'], ['CCC', 'P'], ['CCA', 'P'], ['CCG', 'P'],
+        ['CAU', 'H'], ['CAC', 'H'], ['CAA', 'Q'], ['CAG', 'Q'],
+        ['CGU', 'R'], ['CGC', 'R'], ['CGA', 'R'], ['CGG', 'R'],
 
-        ['AUU', 'Ile'], ['AUC', 'Ile'], ['AUA', 'Ile'], ['AUG', 'Met'],
-        ['ACU', 'Thr'], ['ACC', 'Thr'], ['ACA', 'Thr'], ['ACG', 'Thr'],
-        ['AAU', 'Asn'], ['AAC', 'Asn'], ['AAA', 'Lys'], ['AAG', 'Lys'],
-        ['AGU', 'Ser'], ['AGC', 'Ser'], ['AGA', 'Arg'], ['AGG', 'Arg'],
+        ['AUU', 'I'], ['AUC', 'I'], ['AUA', 'I'], ['AUG', 'M'],
+        ['ACU', 'T'], ['ACC', 'T'], ['ACA', 'T'], ['ACG', 'T'],
+        ['AAU', 'N'], ['AAC', 'N'], ['AAA', 'K'], ['AAG', 'K'],
+        ['AGU', 'S'], ['AGC', 'S'], ['AGA', 'R'], ['AGG', 'R'],
 
-        ['GUU', 'Val'], ['GUC', 'Val'], ['GUA', 'Val'], ['GUG', 'Val'],
-        ['GCU', 'Ala'], ['GCC', 'Ala'], ['GCA', 'Ala'], ['GCG', 'Ala'],
-        ['GAU', 'Asp'], ['GAC', 'Asp'], ['GAA', 'Glu'], ['GAG', 'Glu'],
-        ['GGU', 'Gly'], ['GGC', 'Gly'], ['GGA', 'Gly'], ['GGG', 'Gly'],
+        ['GUU', 'V'], ['GUC', 'V'], ['GUA', 'V'], ['GUG', 'V'],
+        ['GCU', 'A'], ['GCC', 'A'], ['GCA', 'A'], ['GCG', 'A'],
+        ['GAU', 'D'], ['GAC', 'D'], ['GAA', 'E'], ['GAG', 'E'],
+        ['GGU', 'G'], ['GGC', 'G'], ['GGA', 'G'], ['GGG', 'G'],
     ])('translates %s to "%s"', (codon, expected) => {
         expect(translateMRNA(codon)).toBe(expected);
     });
 //function already expects AUG to be the first mRNA codon because it is a start codon
     it('Converts mRNA to amino acid sequences.', () => {
-        expect(translateMRNA('AUGCUCGUA')).toBe('MetLeuVal');
+        expect(translateMRNA('AUGCUCGUA')).toBe('MLV');
     });
     it('Converts mRNA to amino acid sequences.', () => {
-        expect(translateMRNA('AUGGGCCGUUUU')).toBe('MetGlyArgPhe');
+        expect(translateMRNA('AUGGGCCGUUUU')).toBe('MGRF');
     });
     it('Breaks at a stop codon.', () => {
-        expect(translateMRNA('AUGAACGGAUAAAUC')).toBe('MetAsnGly');
+        expect(translateMRNA('AUGAACGGAUAAAUC')).toBe('MNG');
     });
 })
 // add more test cases, for actual sequences
