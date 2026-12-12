@@ -64,7 +64,11 @@ function App() {
     } catch (error: unknown) {
       let message = 'Upload failed. Please try again.';
 
-      if (error instanceof Error) {
+      if(axios.isAxiosError(error))
+      {
+        message = error.response?.data?.error ?? error.message;
+      }
+      else if (error instanceof Error) {
         message = error.message;
       } else if (typeof error === 'string') {
         message = error;
