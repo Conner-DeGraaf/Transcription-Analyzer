@@ -2,3 +2,4 @@
 > transcription-analyzer@1.0.0 lint
 > eslint .
 
+Warning: React version was set to "detect" in eslint-plugin-react settings, but the "react" package is not installed. Assuming latest React version for linting.
